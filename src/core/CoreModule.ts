@@ -1,9 +1,38 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { User } from './entity/User.js';
+import { UserController } from './controller/UserController.js';
+import { UserService } from './service/UserService.js';
+import { ConfigModule } from '@nestjs/config';
+import { TypeOrmConfigService } from './service/TypeOrmConfigService.js';
+import database from './config/detabase.js';
 
+// 全局模块 把模块设为全局模块，无需 `imports` 即可在任意地方使用其导出
+// 全局模块可以被多个模块导入，但是只能被导入一次
+// 全局模块的 providers 可以被多个模块使用
+@Global()
+// 定义一个模块
 @Module({
-  imports: [],
-  controllers: [],
-  providers: [],
+  imports: [
+    // 数据库模块
+    TypeOrmModule.forRootAsync({
+      useClass: TypeOrmConfigService,
+    }),
+
+    // 注册 User 仓库：这样 UserService 里才能注入 Repository<User>
+    //这行`TypeOrmModule.forFeature([User])` 是 把 User 实体的仓库注册到当前模块的容器里 ，让`UserService` 能拿到`Repository<User>`
+    TypeOrmModule.forFeature([User]),
+    
+    // 配置模块 用于加载环境变量
+    ConfigModule.forRoot({
+      isGlobal: true,// 全局模块，可以在任意地方使用其导出
+      load: [database],// 加载数据库配置
+    })
+  ],
+  // 控制器：处理 HTTP 请求
+  controllers: [UserController],
+  // 服务：处理业务逻辑
+  providers: [UserService],
 })
 // 核心模块
 export class CoreModule {}
