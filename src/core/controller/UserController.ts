@@ -1,6 +1,7 @@
 import { Body, Controller, Get, Post } from '@nestjs/common';
 import { UserService } from '../service/UserService.js';
 import { User } from '../entity/User.js';
+import { UserCreateRequest } from '../dto/UserCreateRequest.js';
 
 @Controller('user')
 export class UserController {
@@ -24,14 +25,10 @@ export class UserController {
     
     // 创建用户
     @Post()
-    async createUser(@Body() user: User): Promise<User> {
-        // console.log('创建用户:',user);
-        return await this.userService.createUser(user);
+    async createUser(@Body() userCreateRequest: UserCreateRequest): Promise<User> {
+        // console.log('创建用户:',userCreateRequest);
+        return await this.userService.createUser(userCreateRequest);
     }
 
-    // @Post()
-    // createUser(@Body() user: User): any {
-    //     // console.log('创建用户:',user);
-    //     return this.userService.createUser(user);
-    // }
+    
 }

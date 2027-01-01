@@ -1,4 +1,6 @@
-import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, JoinTable, ManyToMany, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { Role } from './Role.js';
+
 
 @Entity()
 export class User {
@@ -18,6 +20,39 @@ export class User {
         unique: true,
     })
     name: string;
+
+    // 角色：一个用户可以有多个角色，一个角色也可以分配给多个用户（多对多）
+    // @JoinTable() 表示 User 是多对多的“拥有方”，TypeORM 会据此创建中间表 user_roles_role
+    // 没有 @JoinTable 的那一端只是反向端，不会在数据库里产生任何列或表
+    @ManyToMany(() => Role, (role) => role.users)
+    // 这是中间表的配置
+    @JoinTable({
+        // 这是中间表的名称
+        name: 'user_roles_role',
+        // 这是中间表的列 指向“自己”的列
+        joinColumns: [
+            {
+                name: 'userId',
+            },
+        ],
+        // 这是中间表的列 指向“对方”的列
+        inverseJoinColumns: [
+            {
+                name: 'roleId',
+            },
+        ],
+    })
+    roles: Role[];
+
+    // 加密后的密码
+    @Column({
+        // 这是字段的类型
+        type: 'varchar',
+        // 这是字段的长度
+        length: 255,
+    })
+    encryptedPassword: string;
+
     //这是表的 字段 （列）
     @Column({
         // 这是字段的类型
