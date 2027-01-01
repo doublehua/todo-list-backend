@@ -23,20 +23,18 @@ export class UserService {
     }
 
     // 根据用户名查询用户
-    async findByName(name: string): Promise<User> {
+    async findByName(name: string): Promise<User | null> {
         const user = await this.userRepository.findOne({ where: { name } });
-        if(!user){
-            throw new NotFoundException('用户名不存在');
-        }
+        
         return user;
     }
 
     // 创建用户
     async createUser(userCreateRequest: UserCreateRequest): Promise<User> {
-        // const existingUser = await this.findByName(userCreateRequest.name);
-        // if(existingUser){
-        //     throw new BadRequestException('用户名已存在');
-        // }
+        const existingUser = await this.findByName(userCreateRequest.name);
+        if(existingUser){
+            throw new BadRequestException('用户名已存在');
+        }
 
         // 创建用户实体 为了保存到数据库
         const user = new User();

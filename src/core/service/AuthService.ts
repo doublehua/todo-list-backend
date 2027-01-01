@@ -10,6 +10,9 @@ export class AuthService {
     async createToken(tokenCreateRequest: TokenCreateRequest):Promise<string> {
         // 1.查看用户是否存在于数据库
         const user = await this.userService.findByName(tokenCreateRequest.name);
+        if(!user){
+            throw new UnauthorizedException('用户名不存在');
+        }
         
         // 2.对比密码,判断是否有效
         const isMatch = await bcrypt.compare(tokenCreateRequest.password, user.encryptedPassword);

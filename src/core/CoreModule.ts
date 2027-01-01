@@ -7,11 +7,14 @@ import { ConfigModule } from '@nestjs/config';
 import { TypeOrmConfigService } from './service/TypeOrmConfigService.js';
 import database from './config/detabase.js';
 import { Role } from './entity/Role.js';
-import { APP_PIPE } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD, APP_PIPE } from '@nestjs/core';
 import { ValidationPipe } from './pipe/ValidationPipe.js';
 import { JwtModule } from '@nestjs/jwt';
 import { TokenController } from './controller/TokenContoller.js';
 import { AuthService } from './service/AuthService.js';
+import { AuthGuard } from './guard/AuthGuard.js';
+import { SESSION_KEY } from './constant/user.js';
+import { HttpExceptionFilter } from './filter/HttpExceptionFilter.js';
 
 
 
@@ -39,7 +42,7 @@ import { AuthService } from './service/AuthService.js';
     // JWT 模块
     JwtModule.register({
       // 密钥
-      secret: '123456',
+      secret: SESSION_KEY,
       // 签名选项
       signOptions: { 
         // 过期时间 300 秒 5 分钟
@@ -50,10 +53,26 @@ import { AuthService } from './service/AuthService.js';
   // 控制器：处理 HTTP 请求
   controllers: [UserController, TokenController],
   // 服务：处理业务逻辑
-  providers: [UserService, AuthService,{
-    provide: APP_PIPE,
-    useClass: ValidationPipe,
-  }],
+  providers: [
+    // 用户服务
+    UserService,
+    // 认证服务
+    AuthService,
+    // 验证管道
+    {
+      provide: APP_PIPE,
+      useClass: ValidationPipe,
+    },
+    // 认证守卫
+    {
+      provide: APP_GUARD,
+      useClass: AuthGuard,
+    },
+    {
+      provide: APP_FILTER,
+      useClass: HttpExceptionFilter,
+    }
+  ],
 })
 // 核心模块
 export class CoreModule {}
